@@ -1,0 +1,330 @@
+/* ===================== Базовое ===================== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+    --pink: #ff5d8f;
+    --pink-soft: #ff9ec2;
+    --bg-1: #1a0b2e;
+    --bg-2: #2d1245;
+    --bg-3: #45142f;
+}
+
+html, body {
+    width: 100%;
+    background: radial-gradient(ellipse at 50% 0%, var(--bg-3) 0%, var(--bg-2) 45%, var(--bg-1) 100%);
+    color: #fff;
+    font-family: 'Montserrat', sans-serif;
+    overflow-x: hidden;
+}
+
+/* Пока сайт не разблокирован — скролл запрещён */
+body.locked { overflow: hidden; height: 100vh; }
+
+.hidden { display: none !important; }
+
+/* ===================== Шаг 1. Модальное окно ===================== */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(10, 4, 20, 0.75);
+    backdrop-filter: blur(6px);
+    z-index: 100;
+}
+
+.modal-window {
+    width: min(440px, 90vw);
+    background: #fbfbfd;
+    color: #1d1d22;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+    animation: pop-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
+@keyframes pop-in {
+    from { transform: scale(0.7); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+}
+
+.modal-title {
+    background: #ececf1;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #6a6a73;
+}
+
+.modal-body {
+    padding: 28px 26px 22px;
+    text-align: center;
+}
+
+.modal-heart { font-size: 46px; margin-bottom: 12px; }
+
+.modal-body p {
+    font-size: 18px;
+    line-height: 1.5;
+    font-weight: 500;
+}
+
+.modal-actions {
+    padding: 0 26px 26px;
+    display: flex;
+    justify-content: center;
+}
+
+.modal-btn {
+    border: none;
+    padding: 13px 38px;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: inherit;
+    color: #fff;
+    background: linear-gradient(135deg, var(--pink), #ff7eb3);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 8px 22px rgba(255, 93, 143, 0.45);
+}
+.modal-btn:hover  { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(255, 93, 143, 0.6); }
+.modal-btn:active { transform: translateY(0); }
+
+/* ===================== Шаг 2. Загрузка / сердце ===================== */
+.loader {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 46px;
+    background: radial-gradient(ellipse at 50% 50%, var(--bg-3) 0%, var(--bg-1) 100%);
+    z-index: 90;
+    transition: opacity 0.9s ease;
+}
+
+/* Внешняя обёртка — постепенно вырастает (медленно и плавно) */
+.heart-grow {
+    transform: scale(0.12);
+    animation: heart-grow 7.5s cubic-bezier(0.33, 0.5, 0.4, 1) forwards;
+}
+@keyframes heart-grow {
+    from { transform: scale(0.12); }
+    to   { transform: scale(3); }
+}
+
+/* Внутренняя обёртка — бьётся в ритме сердца */
+.heart-beat { animation: heartbeat 1.1s ease-in-out infinite; }
+@keyframes heartbeat {
+    0%   { transform: scale(1); }
+    14%  { transform: scale(1.22); }
+    28%  { transform: scale(1); }
+    42%  { transform: scale(1.18); }
+    70%  { transform: scale(1); }
+    100% { transform: scale(1); }
+}
+
+/* Смайлик-сердце */
+.heart {
+    font-size: 130px;
+    line-height: 1;
+    filter: drop-shadow(0 0 34px rgba(255, 93, 143, 0.85));
+    user-select: none;
+}
+
+/* ===================== Шаг 3-5. Сцена / тоннель ===================== */
+.scene {
+    position: fixed;
+    inset: 0;
+    perspective: 1000px;
+    perspective-origin: 50% 50%;
+    overflow: hidden;
+    z-index: 10;
+}
+/* Лёгкая виньетка для глубины */
+.scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 50%,
+        rgba(0, 0, 0, 0) 45%, rgba(10, 4, 20, 0.85) 100%);
+    z-index: 5;
+}
+
+.tunnel {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+.photo {
+    position: absolute;
+    width: 250px;
+    height: 320px;
+    margin: -160px 0 0 -125px;     /* центрируем относительно точки тоннеля */
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+    padding: 9px 9px 30px;          /* «полароидная» рамка */
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.6);
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+}
+.photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 4px;
+    display: block;
+}
+
+/* ===================== Фраза в центре ===================== */
+.phrase {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(620px, 86vw);
+    text-align: center;
+    font-family: 'Caveat', cursive;
+    font-size: 56px;
+    line-height: 1.25;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85),
+                 0 0 30px rgba(255, 93, 143, 0.6);
+    z-index: 20;
+    pointer-events: none;
+    transition: opacity 0.45s ease, transform 0.45s ease;
+}
+.phrase.swap { opacity: 0; transform: translate(-50%, -42%); }
+
+/* ===================== Подсказка про скролл ===================== */
+.scroll-hint {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 25;
+    text-align: center;
+    color: var(--pink-soft);
+    font-size: 14px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transition: opacity 0.6s ease;
+}
+.scroll-hint .arrow {
+    font-size: 30px;
+    line-height: 1;
+    animation: bob 1.4s ease-in-out infinite;
+}
+@keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(9px); }
+}
+
+/* ===================== Шаг 6. Финал ===================== */
+.end-screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at 50% 50%,
+        rgb(69, 20, 47) 0%, rgb(26, 11, 46) 100%);
+    z-index: 60;
+    opacity: 0;
+    transition: opacity 1.1s ease;
+}
+.end-screen.visible { opacity: 1; }
+
+.end-inner {
+    text-align: center;
+    transform: translateY(20px);
+    opacity: 0;
+    transition: transform 1s ease 0.3s, opacity 1s ease 0.3s;
+}
+.end-screen.visible .end-inner { transform: translateY(0); opacity: 1; }
+
+.end-gif {
+    display: block;
+    margin: 0 auto 18px;
+    width: 220px;
+    max-width: 70vw;
+    height: auto;
+    border-radius: 16px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+}
+
+.end-greeting {
+    font-family: 'Caveat', cursive;
+    font-size: 52px;
+    font-weight: 700;
+    color: var(--pink-soft);
+    text-shadow: 0 0 22px rgba(255, 93, 143, 0.6);
+    margin-bottom: 6px;
+}
+
+.end-title {
+    font-family: 'Caveat', cursive;
+    font-size: 96px;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 0 36px rgba(255, 93, 143, 0.8);
+    margin-bottom: 34px;
+    animation: heartbeat 1.4s ease-in-out infinite;
+}
+
+/* Канвас для конфетти-сердечек */
+.confetti {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 70;            /* поверх финального экрана */
+    pointer-events: none;
+}
+
+.continue-btn {
+    border: none;
+    padding: 15px 48px;
+    font-size: 17px;
+    font-weight: 600;
+    font-family: 'Montserrat', sans-serif;
+    color: #fff;
+    background: linear-gradient(135deg, var(--pink), #ff7eb3);
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(255, 93, 143, 0.5);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.continue-btn:hover  { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(255, 93, 143, 0.65); }
+.continue-btn:active { transform: translateY(0); }
+
+/* Когда гифка превращается в QR-код подарка */
+.end-gif.is-qr {
+    width: 240px;
+    background: #fff;
+    padding: 14px;
+    animation: qr-in 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+@keyframes qr-in {
+    from { transform: scale(0.6); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+}
+
+/* Невидимая дорожка прокрутки */
+#scroll-track { width: 1px; }
+
+@media (max-width: 640px) {
+    .phrase    { font-size: 40px; }
+    .end-title { font-size: 64px; }
+}

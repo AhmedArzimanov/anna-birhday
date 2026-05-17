@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Для самой лучшей девушки на свете</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Montserrat:wght@400;500;600&display=swap"
+          rel="stylesheet"/>
+    <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+<!-- Шаг 1. Окно-подтверждение -->
+<div id="confirm-modal" class="modal-overlay">
+    <div class="modal-window">
+        <div class="modal-title">Подтверждение</div>
+        <div class="modal-body">
+            <div class="modal-heart">💖</div>
+            <p>Подтверждаю, что являюсь самой лучшей девушкой на свете</p>
+        </div>
+        <div class="modal-actions">
+            <button id="confirm-btn" class="modal-btn">Подтвердить</button>
+        </div>
+    </div>
+</div>
+
+<!-- Шаг 2. Загрузка с бьющимся сердцем -->
+<div id="loader" class="loader hidden">
+    <div class="heart-grow">
+        <div class="heart-beat">
+            <div class="heart">❤️</div>
+        </div>
+    </div>
+</div>
+
+<!-- Шаг 3-5. Сцена: тоннель из фото -->
+<div id="scene" class="scene hidden">
+    <div id="tunnel" class="tunnel"></div>
+</div>
+
+<!-- Фраза в центре экрана -->
+<div id="phrase" class="phrase hidden"></div>
+
+<!-- Подсказка про скролл -->
+<div id="scroll-hint" class="scroll-hint hidden">
+    <span>листай вниз</span>
+    <div class="arrow">⌄</div>
+</div>
+
+<!-- Конфетти-сердечки на финале -->
+<canvas id="confetti" class="confetti"></canvas>
+
+<!-- Шаг 6. Финальный экран -->
+<div id="end-screen" class="end-screen hidden">
+    <div class="end-inner">
+        <img id="end-media" class="end-gif" src="gif/cat-headphones.gif" alt=""/>
+        <h2 class="end-greeting">С днём рождения, родная</h2>
+        <h1 class="end-title">я тебя люблю</h1>
+        <button id="continue-btn" class="continue-btn">получить подарочек</button>
+    </div>
+</div>
+
+<!-- Невидимая дорожка, задающая высоту прокрутки -->
+<div id="scroll-track"></div>
+
+<script src="phrases.js"></script>
+<script src="photos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
